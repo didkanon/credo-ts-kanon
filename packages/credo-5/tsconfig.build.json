@@ -1,18 +1,11 @@
 {
-  "extends": "../../tsconfig.build.json",
+  "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./build",
-    "baseUrl": ".",
-    "skipDefaultLibCheck": true,
-    "paths": {
-      "@ajna-inc/kanon-sdk": ["./node_modules/@ajna-inc/kanon-sdk/dist/index.d.ts"],
-      "@ajna-inc/kanon-sdk/anoncreds": ["./node_modules/@ajna-inc/kanon-sdk/dist/anoncreds/index.d.ts"],
-      "@ajna-inc/kanon-sdk/core": ["./node_modules/@ajna-inc/kanon-sdk/dist/core/index.d.ts"],
-      "@credo-ts/core/build/modules/generic-records/GenericRecordsApi": [
-        "../core/build/modules/generic-records/GenericRecordsApi.d.ts"
-      ]
-    }
+    "rootDir": "./src",
+    "declaration": true,
+    "sourceMap": true,
+    "types": ["node"]
   },
-  "include": ["src/**/*"],
-  "exclude": ["../core"]
+  "include": ["src/**/*"]
 }

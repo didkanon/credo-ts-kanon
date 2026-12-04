@@ -23,25 +23,33 @@
     "clean": "rimraf ./build",
     "compile": "tsc -p tsconfig.build.json",
     "prepublishOnly": "pnpm run build",
-    "test": "jest",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "prepack": "npmvc attest --registry https://npmvc.com"
   },
   "dependencies": {
-    "@ajna-inc/kanon-sdk": "0.1.10",
+    "@ajna-inc/kanon-sdk": "file:../../../sdk",
     "@credo-ts/anoncreds": "^0.5.17",
     "@credo-ts/core": "^0.5.17",
-    "class-transformer": "0.5.1",
-    "class-validator": "0.14.1",
-    "ethers": "^6.13.0",
-    "rxjs": "^7.8.0",
-    "tsyringe": "^4.8.0"
+    "ethers": "^6.13.0"
   },
   "peerDependencies": {
     "@credo-ts/anoncreds": "^0.5.17",
-    "@credo-ts/core": "^0.5.17"
+    "@credo-ts/core": "^0.5.17",
+    "@hyperledger/anoncreds-shared": "^0.3.3"
   },
   "devDependencies": {
+    "@credo-ts/askar": "0.5.19",
+    "@credo-ts/node": "0.5.19",
+    "@hyperledger/anoncreds-nodejs": "0.3.4",
+    "@hyperledger/anoncreds-shared": "0.3.4",
+    "@hyperledger/aries-askar-nodejs": "0.2.3",
+    "@hyperledger/aries-askar-shared": "0.2.3",
+    "@types/jest": "29.5.14",
+    "@types/node": "22.10.2",
+    "jest": "29.7.0",
     "rimraf": "^4.0.7",
+    "ts-jest": "29.2.5",
+    "ts-node": "10.9.2",
     "typescript": "~5.5.2"
   },
   "publisher": "did:key:z6MkhJ5YBSdBLHHJbji45kiJnRdLUDPuTVi7dP84MjSuEuco",
@@ -56,5 +64,13 @@
     "vc",
     "evm",
     "vdr"
-  ]
+  ],
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@2060.io/ffi-napi",
+      "@2060.io/ref-napi",
+      "@hyperledger/anoncreds-nodejs",
+      "@hyperledger/aries-askar-nodejs"
+    ]
+  }
 }

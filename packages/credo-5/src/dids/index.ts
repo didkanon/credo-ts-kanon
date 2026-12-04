@@ -6,4 +6,3 @@ export {
   type KanonDidServiceOptions,
 } from './KanonDidRegistrar'
 export { KanonDidResolver } from './KanonDidResolver'
-export { validateSpecCompliantPayload, VerificationMethods, type SpecValidationResult } from './didEtherUtils'

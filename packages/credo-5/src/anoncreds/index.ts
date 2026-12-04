@@ -1,21 +1,10 @@
-export { KanonAnonCredsRegistry } from './services/KanonAnonCredsRegistry'
-export {
-  KanonWrappedAnonCredsVerifierService,
-  OriginalAnonCredsVerifierServiceSymbol,
-} from './services/KanonWrappedAnonCredsVerifierService'
+export { KanonAnonCredsRegistry, KANON_REVOCATION_NOT_SUPPORTED } from './services/KanonAnonCredsRegistry'
 export {
   KanonWrappedAnonCredsHolderService,
   OriginalAnonCredsHolderServiceSymbol,
 } from './services/KanonWrappedAnonCredsHolderService'
-export { KanonIssuanceTracker } from './services/KanonIssuanceTracker'
-export { KANON_CRED_ID_ATTRIBUTE, kanonCredIdHash } from './utils/credIdHash'
 export {
-  buildKanonSchema,
-  buildKanonCredentialAttributes,
-  buildKanonProofRequest,
-  type BuildKanonSchemaInput,
-  type BuildKanonCredentialAttributesResult,
-  type BuildKanonProofRequestInput,
-  type KanonCredentialAttribute,
-  type KanonProofRequest,
-} from './helpers'
+  KanonWrappedAnonCredsVerifierService,
+  OriginalAnonCredsVerifierServiceSymbol,
+} from './services/KanonWrappedAnonCredsVerifierService'
+export { KanonAnonCredsProofFormatService } from './formats/KanonAnonCredsProofFormatService'

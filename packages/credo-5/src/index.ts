@@ -1,55 +1,53 @@
-// AnonCreds
 export {
+  KANON_REVOCATION_NOT_SUPPORTED,
+  KanonAnonCredsProofFormatService,
   KanonAnonCredsRegistry,
+  KanonWrappedAnonCredsHolderService,
   KanonWrappedAnonCredsVerifierService,
+  OriginalAnonCredsHolderServiceSymbol,
   OriginalAnonCredsVerifierServiceSymbol,
-  KanonIssuanceTracker,
-  KANON_CRED_ID_ATTRIBUTE,
-  kanonCredIdHash,
-  buildKanonSchema,
-  buildKanonCredentialAttributes,
-  buildKanonProofRequest,
-  type BuildKanonSchemaInput,
-  type BuildKanonCredentialAttributesResult,
-  type BuildKanonProofRequestInput,
-  type KanonCredentialAttribute,
-  type KanonProofRequest,
 } from './anoncreds'
 
-// Dids
 export {
   KanonDidRegistrar,
+  KanonDidResolver,
   type KanonDidCreateOptions,
   type KanonDidUpdateOptions,
   type KanonDidDeactivateOptions,
   type KanonDidServiceOptions,
-} from './dids/KanonDidRegistrar'
-export { KanonDidResolver } from './dids/KanonDidResolver'
-export { validateSpecCompliantPayload, VerificationMethods, type SpecValidationResult } from './dids/didEtherUtils'
+} from './dids'
 
-// Ledger / SDK client
 export { KanonClientService } from './ledger'
 
-// Mode B (Groth16 non-revocation) — restart-survivable revoke surface.
-export { KanonZkService, KanonZkApi } from './zk'
+export * from './revocation'
 
-// Identifiers
-export {
-  parsekanonDid,
-  kanonDidRegex,
-  kanonDidUrlRegex,
-  kanonPrefixRegex,
-  orgDid,
-  userDid,
-  type ParsedKanonDid,
-} from './utils/identifiers'
+export * from './standing'
 
-// Module
+export { KanonApi } from './KanonApi'
 export { KanonModule } from './KanonModule'
 export {
+  DEFAULT_REVOCATION_SYNC_INTERVAL_MS,
   KanonModuleConfig,
+  type KanonAuthorizationCheckMode,
   type KanonModuleConfigOptions,
-  type KanonDeploymentInput,
-  type KanonDeploymentAddresses,
+  type KanonProofVerifier,
+  type KanonRevocationOptions,
 } from './KanonModuleConfig'
-export { KanonApi } from './KanonApi'
+
+export {
+  SnarkjsKanonProver,
+  buildObjectId,
+  buildOrgDid,
+  isUuidV4,
+  kanonPoseidonFrom,
+  nodeFileLoader,
+  parseDid as parseKanonDid,
+  parseObjectId as parseKanonObjectId,
+  pinnedCircuit,
+  type KanonPinnedCircuit,
+  type KanonPoseidon,
+  type KanonProver,
+  type ParsedKanonDid,
+  type ParsedKanonObjectId,
+  type PoseidonHash,
+} from '@ajna-inc/kanon-sdk/v2'
