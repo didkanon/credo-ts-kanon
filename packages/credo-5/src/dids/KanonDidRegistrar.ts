@@ -4,209 +4,195 @@ import type {
   DidCreateResult,
   DidDeactivateOptions,
   DidDeactivateResult,
-  DidOperationStateActionBase,
+  DidDocument,
   DidRegistrar,
   DidUpdateOptions,
   DidUpdateResult,
 } from '@credo-ts/core'
 
-import { VerificationMethodType } from '@ajna-inc/kanon-sdk'
-import { orgDid } from '@ajna-inc/kanon-sdk/anoncreds'
-import {
-  DidDocument,
-  DidDocumentRole,
-  DidDocumentService,
-  DidRecord,
-  DidRepository,
-  KeyType,
-  injectable,
-} from '@credo-ts/core'
-import { ethers } from 'ethers'
+import type { DidServiceInput } from '@ajna-inc/kanon-sdk/v2'
 
-import { KanonModuleConfig } from '../KanonModuleConfig'
-import { KanonClientService } from '../ledger'
+import { DID_STATUS_BY_GOVERNANCE, KanonV2Error, isKanonReadError, parseDid } from '@ajna-inc/kanon-sdk/v2'
+import { DidCommV1Service, DidDocumentRole, DidRecord, DidRepository, IndyAgentService, KeyType } from '@credo-ts/core'
+
+import { kanonErrorReason, rootWriter } from '../ledger'
+
+import { toCredoDidDocument } from './KanonDidResolver'
 
 export interface KanonDidServiceOptions {
+  /** Fragment only, for example `didcomm`. */
   id: string
   type: string
   serviceEndpoint: string
 }
 
-/**
- * Mints + on-chain registers did:kanon DIDs against the kanon `DIDRegistry`.
- * Issuer DIDs are org-scoped (`did:kanon:org:<orgId>`); holder DIDs are
- * user-scoped (`did:kanon:user:0x<hash>`). Each DID gets a fresh Ed25519 key
- * minted in the agent wallet and registered as its first verification method.
- */
-@injectable()
-export class KanonDidRegistrar implements DidRegistrar {
-  public readonly supportedMethods = ['kanon']
-
-  public constructor(
-    private clientService: KanonClientService,
-    private config: KanonModuleConfig
-  ) {}
-
-  public async create(
-    agentContext: AgentContext,
-    options: KanonDidCreateOptions
-  ): Promise<DidCreateResult<DidOperationStateActionBase>> {
-    const didRepository = agentContext.dependencyManager.resolve(DidRepository)
-    // Ensure the address-book-resolved client is built (idempotent).
-    await this.clientService.init()
-    const client = this.clientService.client
-    const signer = this.clientService.getSigner()
-
-    const scope = options.scope ?? 'org'
-    const services = options.options?.services ?? []
-    // For user-scoped DIDs the salt must be generated ONCE and reused at
-    // registration — computeUserDid() mints a fresh random salt per call.
-    let userSalt: string | undefined
-
-    try {
-      // Credo 0.5 has no KMS; mint the Ed25519 verification key via the wallet API.
-      // The returned Key exposes the raw public-key bytes and a base58 encoding.
-      const key = await agentContext.wallet.createKey({ keyType: KeyType.Ed25519 })
-      const publicKeyBase58 = key.publicKeyBase58
-      const publicKeyHex = ethers.hexlify(key.publicKey)
-
-      let did: string
-      if (scope === 'org') {
-        const orgId = options.orgId ?? this.config.issuerOrgId
-        if (orgId == null) {
-          throw new Error(
-            'did:kanon: org-scoped DID needs an org id (set issuerOrgId in KanonModuleConfig or pass orgId)'
-          )
-        }
-        did = orgDid(orgId)
-      } else if (scope === 'user') {
-        // Capture BOTH the did and its salt from a SINGLE computeUserDid call so
-        // the same salt is reused below — otherwise the on-chain DID (salt #2)
-        // would differ from the returned/saved DID (salt #1).
-        const u = client.computeUserDid(await signer.getAddress())
-        did = u.did
-        userSalt = u.salt
-      } else {
-        throw new Error(`did:kanon: unknown scope '${scope}' (use 'org' or 'user')`)
-      }
-
-      const kid = `${did}#key-1`
-      const vmId = ethers.keccak256(ethers.toUtf8Bytes(kid))
-
-      const verificationMethods = [
-        { id: vmId, vmType: VerificationMethodType.Ed25519VerificationKey2020, publicKey: publicKeyHex },
-      ]
-      const serviceStructs = services.map((svc) => ({
-        id: ethers.keccak256(ethers.toUtf8Bytes(svc.id)),
-        serviceType: svc.type,
-        endpoint: svc.serviceEndpoint,
-      }))
-
-      if (scope === 'org') {
-        // orgId is a bytes32 value encoded as a 0x<64 hex> string. Any revert
-        // from registerOrgDid (e.g. a duplicate DID) propagates and is caught
-        // below, surfacing as a `failed` DidCreateResult — never a fake success.
-        const orgId = options.orgId ?? (this.config.issuerOrgId as string)
-        await client.registerOrgDid(signer, orgId, {
-          verificationMethods,
-          services: serviceStructs,
-        })
-      } else {
-        await client.registerUserDid(signer, userSalt as string, { verificationMethods })
-      }
-
-      // Build the W3C DID document we persist locally and return to the caller.
-      const didDocument = new DidDocument({
-        id: did,
-        context: ['https://www.w3.org/ns/did/v1', 'https://w3id.org/security/suites/ed25519-2020/v1'],
-        verificationMethod: [
-          {
-            id: kid,
-            type: 'Ed25519VerificationKey2020',
-            controller: did,
-            publicKeyBase58,
-          },
-        ],
-        authentication: [kid],
-        assertionMethod: [kid],
-        service: serviceStructs.length
-          ? services.map(
-              (svc) => new DidDocumentService({ id: svc.id, type: svc.type, serviceEndpoint: svc.serviceEndpoint })
-            )
-          : undefined,
-      })
-
-      const didRecord = new DidRecord({
-        did,
-        role: DidDocumentRole.Created,
-        didDocument,
-        tags: { method: 'kanon', role: DidDocumentRole.Created },
-      })
-      await didRepository.save(agentContext, didRecord)
-
-      return {
-        didDocumentMetadata: {},
-        didRegistrationMetadata: {},
-        didState: {
-          state: 'finished',
-          did,
-          didDocument,
-          secret: options.secret,
-        },
-      }
-    } catch (e) {
-      const reason = e instanceof Error ? e.message : String(e)
-      return {
-        didDocumentMetadata: {},
-        didRegistrationMetadata: {},
-        didState: { state: 'failed', reason },
-      }
-    }
-  }
-
-  public async update(_agentContext: AgentContext, _options: KanonDidUpdateOptions): Promise<DidUpdateResult> {
-    return {
-      didDocumentMetadata: {},
-      didRegistrationMetadata: {},
-      didState: {
-        state: 'failed',
-        reason: 'did:kanon: update is not supported by this registrar',
-      },
-    }
-  }
-
-  public async deactivate(
-    _agentContext: AgentContext,
-    _options: KanonDidDeactivateOptions
-  ): Promise<DidDeactivateResult> {
-    return {
-      didDocumentMetadata: {},
-      didRegistrationMetadata: {},
-      didState: {
-        state: 'failed',
-        reason: 'did:kanon: deactivate is not supported by this registrar',
-      },
-    }
-  }
-}
-
 export interface KanonDidCreateOptions extends DidCreateOptions {
   method: 'kanon'
-  /** 'org' (issuer) or 'user' (holder). Defaults to 'org'. */
-  scope?: 'org' | 'user'
-  /** Org id (bytes32 as 0x<64 hex>) for org-scoped DIDs; falls back to config.issuerOrgId. */
-  orgId?: string
+  /** Optional. Must be `did:kanon:<configured vdr>:org:<orgUuid>`. */
+  did?: string
   options?: {
+    /** Defaults to the configured `orgUuid`, then to the org the key belongs to. */
+    orgUuid?: string
     services?: KanonDidServiceOptions[]
   }
 }
 
 export interface KanonDidUpdateOptions extends DidUpdateOptions {
-  method?: 'kanon'
   did: string
 }
 
 export interface KanonDidDeactivateOptions extends DidDeactivateOptions {
-  method: 'kanon'
   did: string
+}
+
+const KEY_FRAGMENT = 'key-1'
+const DIDCOMM_V1_SERVICE_TYPES = [DidCommV1Service.type, IndyAgentService.type]
+
+export class KanonDidRegistrar implements DidRegistrar {
+  public readonly supportedMethods = ['kanon']
+
+  public async create(agentContext: AgentContext, options: KanonDidCreateOptions): Promise<DidCreateResult> {
+    try {
+      const v1Service = options.options?.services?.find((s) => DIDCOMM_V1_SERVICE_TYPES.includes(s.type))
+      if (v1Service !== undefined) {
+        throw new KanonV2Error(
+          'unsupportedService',
+          `${v1Service.type} services need recipientKeys, which did:kanon does not store. Use DIDCommMessaging`
+        )
+      }
+      const client = await rootWriter(agentContext)
+      const orgUuid = await this.orgUuidFor(options, client.vdr, () => client.getSignerOrgUuid())
+
+      const { publicKey } = await agentContext.wallet.createKey({ keyType: KeyType.Ed25519 })
+
+      const { did, status, txHash } = await client.registerDid(orgUuid, {
+        keys: [{ fragment: KEY_FRAGMENT, type: 'Ed25519VerificationKey2020', publicKey }],
+        relationships: { authentication: [KEY_FRAGMENT], assertionMethod: [KEY_FRAGMENT] },
+        services: (options.options?.services ?? []).map((s) => ({
+          fragment: s.id.replace(/^#/, ''),
+          type: s.type,
+          serviceEndpoint: s.serviceEndpoint,
+        })),
+      })
+
+      const resolved = await client.resolveDid(did)
+      if (isKanonReadError(resolved)) throw new Error(`registered ${did} but could not read it back: ${resolved.message}`)
+      const didDocument = toCredoDidDocument(resolved.didDocument)
+
+      await agentContext.dependencyManager.resolve(DidRepository).save(
+        agentContext,
+        new DidRecord({
+          did,
+          role: DidDocumentRole.Created,
+          didDocument,
+          tags: { method: 'kanon', role: DidDocumentRole.Created },
+        })
+      )
+
+      return {
+        didDocumentMetadata: {},
+        didRegistrationMetadata: { txHash, didStatus: status },
+        didState: { state: 'finished', did, didDocument, secret: options.secret },
+      }
+    } catch (error) {
+      return {
+        didDocumentMetadata: {},
+        didRegistrationMetadata: {},
+        didState: { state: 'failed', reason: kanonErrorReason(error) },
+      }
+    }
+  }
+
+  /**
+   * Key rotation (D1): a new Ed25519 key replaces `#key-1` and the services come from `didDocument.service`. Keys in
+   * `didDocument` are ignored. The contract allows it while the DID is PENDING or APPROVED.
+   */
+  public async update(agentContext: AgentContext, options: KanonDidUpdateOptions): Promise<DidUpdateResult> {
+    try {
+      const client = await rootWriter(agentContext)
+      const parsed = parseDid(options.did)
+      if (parsed === null) throw new KanonV2Error('invalidDid', `not a did:kanon org DID: ${options.did}`)
+      if (parsed.vdr !== client.vdr) throw new KanonV2Error('wrongVdr', `${options.did} is not in the configured VDR ${client.vdr}`)
+      const did = options.did
+
+      if (options.didDocument.id !== did) throw new KanonV2Error('invalidDid', `didDocument.id ${options.didDocument.id} is not ${did}`)
+      const services = servicesOf(options.didDocument)
+
+      const { publicKey } = await agentContext.wallet.createKey({ keyType: KeyType.Ed25519 })
+      const { txHash } = await client.updateDid(parsed.orgUuid, {
+        keys: [{ fragment: KEY_FRAGMENT, type: 'Ed25519VerificationKey2020', publicKey }],
+        relationships: { authentication: [KEY_FRAGMENT], assertionMethod: [KEY_FRAGMENT] },
+        services,
+      })
+
+      const resolved = await client.resolveDid(did)
+      if (isKanonReadError(resolved)) throw new Error(`updated ${did} but could not read it back: ${resolved.message}`)
+      const didDocument = toCredoDidDocument(resolved.didDocument)
+
+      const repository = agentContext.dependencyManager.resolve(DidRepository)
+      const record = await repository.findCreatedDid(agentContext, did)
+      if (record !== null) {
+        record.didDocument = didDocument
+        await repository.update(agentContext, record)
+      } else {
+        await repository.save(
+          agentContext,
+          new DidRecord({
+            did,
+            role: DidDocumentRole.Created,
+            didDocument,
+            tags: { method: 'kanon', role: DidDocumentRole.Created },
+          })
+        )
+      }
+
+      return {
+        didDocumentMetadata: {},
+        didRegistrationMetadata: { txHash },
+        didState: { state: 'finished', did, didDocument },
+      }
+    } catch (error) {
+      return {
+        didDocumentMetadata: {},
+        didRegistrationMetadata: {},
+        didState: { state: 'failed', reason: kanonErrorReason(error) },
+      }
+    }
+  }
+
+  public async deactivate(_agentContext: AgentContext, _options: KanonDidDeactivateOptions): Promise<DidDeactivateResult> {
+    return {
+      didDocumentMetadata: {},
+      didRegistrationMetadata: {},
+      didState: { state: 'failed', reason: DID_STATUS_BY_GOVERNANCE },
+    }
+  }
+
+  private async orgUuidFor(
+    options: KanonDidCreateOptions,
+    vdr: string,
+    signerOrg: () => Promise<string>
+  ): Promise<string> {
+    const requested = options.options?.orgUuid
+    if (options.did === undefined) return requested ?? (await signerOrg())
+    const parsed = parseDid(options.did)
+    if (parsed === null) throw new KanonV2Error('invalidDid', `not a did:kanon org DID: ${options.did}`)
+    if (parsed.vdr !== vdr) throw new KanonV2Error('wrongVdr', `${options.did} is not in the configured VDR ${vdr}`)
+    if (requested !== undefined && requested !== parsed.orgUuid) {
+      throw new KanonV2Error('invalidDid', `${options.did} does not match options.orgUuid ${requested}`)
+    }
+    return parsed.orgUuid
+  }
+}
+
+function servicesOf(doc: Pick<Partial<DidDocument>, 'service'>): DidServiceInput[] {
+  return (doc.service ?? []).map((s) => {
+    if (typeof s.serviceEndpoint !== 'string') {
+      throw new KanonV2Error('unsupportedService', `service ${s.id} needs a string serviceEndpoint`)
+    }
+    if (DIDCOMM_V1_SERVICE_TYPES.includes(s.type)) {
+      throw new KanonV2Error('unsupportedService', `${s.type} services need recipientKeys, which did:kanon does not store. Use DIDCommMessaging`)
+    }
+    return { fragment: s.id.slice(s.id.indexOf('#') + 1), type: s.type, serviceEndpoint: s.serviceEndpoint }
+  })
 }

@@ -1,155 +1,84 @@
-import type { KanonContracts } from '@ajna-inc/kanon-sdk/core'
+import type { AgentContext } from '@credo-ts/core'
 
-import { KanonClient } from '@ajna-inc/kanon-sdk'
-import { inject, injectable, InjectionSymbols, type Logger } from '@credo-ts/core'
-import { ethers } from 'ethers'
+import { KanonV2Client, KanonV2Error } from '@ajna-inc/kanon-sdk/v2'
+import { Wallet } from 'ethers'
 
 import { KanonModuleConfig } from '../KanonModuleConfig'
 
-/**
- * ABI for the kanon AnonCredsStatusRegistry (per-credential issuance + revocation
- * status). The status registry is keyed by (credDefId, credIdHash) bytes32 pairs.
- */
-const ANONCREDS_STATUS_REGISTRY_ABI = [
-  'function issueCredential(bytes32 credDefId, bytes32 credIdHash)',
-  'function revokeCredential(bytes32 credDefId, bytes32 credIdHash)',
-  'function getStatus(bytes32 credDefId, bytes32 credIdHash) view returns (uint8)',
-  'function isRevoked(bytes32 credDefId, bytes32 credIdHash) view returns (bool)',
-  'function isActive(bytes32 credDefId, bytes32 credIdHash) view returns (bool)',
-  'event CredentialIssued(bytes32 indexed credDefId, bytes32 indexed credIdHash, address indexed issuer, uint64 issuedAt)',
-  'event CredentialRevoked(bytes32 indexed credDefId, bytes32 indexed credIdHash, address indexed issuer, uint64 revokedAt)',
-]
+import { redactError, redactResult } from './errors'
 
 /**
- * Thin wrapper over the kanon SDK `KanonClient`. Builds an ethers provider +
- * signer from the module config and exposes the SDK client, its typechain
- * registries, and the per-credential AnonCredsStatusRegistry helpers.
+ * The client with every url in its errors and read error messages redacted, because those messages end up in logs
+ * and in results returned to callers.
  */
-/**
- * Minimal ABI for the kanon AnonCredsStatusRegistry getter on the address book.
- * The address book's `registries()` tuple exposes the status registry at the
- * `anonCredsStatusRegistry` field, but the SDK's `KanonClient` does not surface
- * it, so we read it directly when resolving via an address book.
- */
-const ADDRESS_BOOK_STATUS_ABI = ['function anonCredsStatusRegistry() view returns (address)']
-
-const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000'
-
-/**
- * Thin wrapper over the kanon SDK `KanonClient`. Builds an ethers provider +
- * signer from the module config and exposes the SDK client, its typechain
- * registries, and the per-credential AnonCredsStatusRegistry helpers.
- */
-@injectable()
-export class KanonClientService {
-  private logger: Logger
-  private provider: ethers.JsonRpcProvider
-  private signer: ethers.Wallet
-  private _client?: KanonClient
-  private statusRegistryAddress?: string
-  private addressBook?: string
-
-  public constructor(config: KanonModuleConfig, @inject(InjectionSymbols.Logger) logger: Logger) {
-    this.logger = logger
-    if (!config.rpcUrl) throw new Error('KanonClientService: rpcUrl is required')
-    if (!config.privateKey) throw new Error('KanonClientService: privateKey is required')
-
-    this.provider = new ethers.JsonRpcProvider(config.rpcUrl)
-    this.signer = new ethers.Wallet(config.privateKey, this.provider)
-    this.statusRegistryAddress = config.anonCredsStatusRegistryAddress
-    this.addressBook = config.addressBook
-
-    // With an explicit deployment the client is built synchronously here. With
-    // an address book the registries must be read on-chain first, so the client
-    // is built lazily by `init()` (awaited by the module's `initialize`).
-    if (!this.addressBook) {
-      this._client = new KanonClient(config.sdkDeployment, this.signer)
-    }
-  }
-
-  /**
-   * Resolve the registries via the configured address book and build the SDK
-   * client. No-op when an explicit deployment was used (client already built).
-   * Called by the module's async `initialize`.
-   */
-  public async init(): Promise<void> {
-    if (this._client) return
-    if (!this.addressBook) {
-      throw new Error('KanonClientService.init: no addressBook configured and client not built')
-    }
-    this._client = await KanonClient.fromAddressBook(this.addressBook, this.signer)
-    // Resolve the status registry from the address book if not set explicitly.
-    if (!this.statusRegistryAddress) {
-      try {
-        const book = new ethers.Contract(this.addressBook, ADDRESS_BOOK_STATUS_ABI, this.provider)
-        const addr: string = await book.anonCredsStatusRegistry()
-        if (addr && addr !== ZERO_ADDRESS) this.statusRegistryAddress = addr
-      } catch (error) {
-        this.logger.debug(`KanonClientService: could not resolve AnonCredsStatusRegistry from address book: ${error}`)
+function redacting(client: KanonV2Client): KanonV2Client {
+  return new Proxy(client, {
+    get(target, prop): unknown {
+      const value: unknown = Reflect.get(target, prop, target)
+      if (typeof value !== 'function') return value
+      return (...args: unknown[]): unknown => {
+        let out: unknown
+        try {
+          out = (value as (...a: unknown[]) => unknown).apply(target, args)
+        } catch (e) {
+          throw redactError(e)
+        }
+        if (out instanceof Promise) return out.then(redactResult, (e: unknown) => Promise.reject(redactError(e)))
+        return redactResult(out)
       }
+    },
+  })
+}
+
+export class KanonClientService {
+  private connecting?: Promise<KanonV2Client>
+
+  public constructor(public readonly config: KanonModuleConfig) {}
+
+  public get vdr(): string {
+    return this.config.vdr
+  }
+
+  public async client(): Promise<KanonV2Client> {
+    if (this.connecting === undefined) {
+      this.connecting = KanonV2Client.connect({
+        chainId: this.config.chainId,
+        rpcUrls: this.config.rpcUrls,
+        allowInsecureRpc: this.config.allowInsecureRpc,
+        resolverRegistryAddress: this.config.resolverRegistryAddress,
+        vdr: this.config.vdr,
+        signer: this.config.privateKey === undefined ? undefined : new Wallet(this.config.privateKey),
+        orgUuid: this.config.orgUuid,
+      }).then(redacting, (e: unknown) => Promise.reject(redactError(e)))
+      // A failed connect is not cached, so the next call retries.
+      this.connecting.catch(() => {
+        this.connecting = undefined
+      })
     }
+    return this.connecting
   }
 
-  /** The SDK orchestration client. */
-  public get client(): KanonClient {
-    if (!this._client) {
-      throw new Error('KanonClientService: client not initialized — addressBook resolution pending (call init()).')
+  public async writer(): Promise<KanonV2Client> {
+    if (this.config.readOnly) {
+      throw new KanonV2Error('noSigner', 'the kanon module is in read-only mode, set privateKey to write')
     }
-    return this._client
+    return this.client()
   }
 
-  /** Typechain registries (orgRegistry, didRegistry, schemaRegistry, …). */
-  public get contracts(): KanonContracts {
-    return this.client.contracts
+  public async destroy(): Promise<void> {
+    const pending = this.connecting
+    this.connecting = undefined
+    if (pending !== undefined) (await pending.catch(() => undefined))?.destroy()
   }
+}
 
-  /** The operator signer used for on-chain writes. */
-  public getSigner(): ethers.Wallet {
-    return this.signer
+// Credo 0.5 has no isRootAgentContext. The root agent context always uses this id (Agent.ts in @credo-ts/core).
+const ROOT_CONTEXT_ID = 'default'
+
+/** The writer for `agentContext`, refused outside the root context because one `privateKey` is one org and one DID. */
+export async function rootWriter(agentContext: AgentContext): Promise<KanonV2Client> {
+  if (agentContext.contextCorrelationId !== ROOT_CONTEXT_ID) {
+    throw new KanonV2Error('notRootContext', 'only the root agent context can write to did:kanon, one privateKey is one org')
   }
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // AnonCredsStatusRegistry — kanon per-credential issuance + revocation status
-  // ─────────────────────────────────────────────────────────────────────────
-
-  public hasAnonCredsStatusRegistry(): boolean {
-    return Boolean(this.statusRegistryAddress)
-  }
-
-  private getStatusRegistryAddress(): string {
-    if (!this.statusRegistryAddress) {
-      throw new Error(
-        'AnonCredsStatusRegistry address not configured. Set anonCredsStatusRegistryAddress in KanonModuleConfig (or in the deployment addresses).'
-      )
-    }
-    return this.statusRegistryAddress
-  }
-
-  private getStatusRegistry(forWrite = false) {
-    const runner = forWrite ? this.signer : this.provider
-    return new ethers.Contract(this.getStatusRegistryAddress(), ANONCREDS_STATUS_REGISTRY_ABI, runner)
-  }
-
-  public async issueCredentialStatus(credDefId: string, credIdHash: string) {
-    const contract = this.getStatusRegistry(true)
-    const tx = await contract.issueCredential(credDefId, credIdHash)
-    return tx.wait()
-  }
-
-  public async revokeCredentialStatus(credDefId: string, credIdHash: string) {
-    const contract = this.getStatusRegistry(true)
-    const tx = await contract.revokeCredential(credDefId, credIdHash)
-    return tx.wait()
-  }
-
-  public async isCredentialRevokedOnStatus(credDefId: string, credIdHash: string): Promise<boolean> {
-    const contract = this.getStatusRegistry(false)
-    return contract.isRevoked(credDefId, credIdHash)
-  }
-
-  public async getCredentialStatus(credDefId: string, credIdHash: string): Promise<number> {
-    const contract = this.getStatusRegistry(false)
-    const status: bigint = await contract.getStatus(credDefId, credIdHash)
-    return Number(status)
-  }
+  return agentContext.dependencyManager.resolve(KanonClientService).writer()
 }
