@@ -1,4 +1,4 @@
-import type { CredDefAuthorizationWithVdr, KanonV2Client, OrgCapabilities } from '@ajna-inc/kanon-sdk/v2'
+import type { CredDefAuthorizationWithVdr, KanonV2Client, OrgCapabilities } from '@veridid/kanon-sdk/v2'
 import type { AgentContext } from '@credo-ts/core'
 
 import { AnonCredsHolderServiceSymbol } from '@credo-ts/anoncreds'

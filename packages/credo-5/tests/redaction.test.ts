@@ -1,7 +1,7 @@
 import type { AgentContext } from '@credo-ts/core'
 import type { AddressInfo } from 'node:net'
 
-import { KanonV2Client } from '@ajna-inc/kanon-sdk/v2'
+import { KanonV2Client } from '@veridid/kanon-sdk/v2'
 import { createServer } from 'node:http'
 
 import { KanonWrappedAnonCredsVerifierService } from '../src/anoncreds'

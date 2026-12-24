@@ -1,6 +1,6 @@
-import type { KanonPoseidon, KanonProver } from '@ajna-inc/kanon-sdk/v2'
+import type { KanonPoseidon, KanonProver } from '@veridid/kanon-sdk/v2'
 
-import { SnarkjsKanonProver, isAllowedRpcUrl, isUuidV4, isValidVdrName } from '@ajna-inc/kanon-sdk/v2'
+import { SnarkjsKanonProver, isAllowedRpcUrl, isUuidV4, isValidVdrName } from '@veridid/kanon-sdk/v2'
 import { isAddress } from 'ethers'
 
 const ARTIFACT_URL_RE = /^(https:\/\/\S+|http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/\S*)?)$/
@@ -122,7 +122,7 @@ export class KanonModuleConfig {
     if (revocation.prover !== undefined && !(revocation.prover instanceof SnarkjsKanonProver) && revocation.proofVerifier === undefined) {
       // A SnarkjsKanonProver from the sdk's other build (ESM or CommonJS) is another class, and so a custom prover here.
       const otherCopy =
-        revocation.prover.constructor?.name === 'SnarkjsKanonProver' ? '. This SnarkjsKanonProver comes from another copy of the sdk, import it from @ajna-inc/kanon' : ''
+        revocation.prover.constructor?.name === 'SnarkjsKanonProver' ? '. This SnarkjsKanonProver comes from another copy of the sdk, import it from @veridid/kanon' : ''
       throw new Error(`KanonModuleConfig: a custom revocation.prover needs revocation.proofVerifier, so its proofs are checked against the pinned vkey${otherCopy}`)
     }
     const poseidon = revocation.poseidon as unknown

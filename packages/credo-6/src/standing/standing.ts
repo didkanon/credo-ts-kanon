@@ -1,7 +1,7 @@
-import type { CredDefAuthorizationWithVdr, KanonReadResult, KanonStatus, OrgCapabilities } from '@ajna-inc/kanon-sdk/v2'
+import type { CredDefAuthorizationWithVdr, KanonReadResult, KanonStatus, OrgCapabilities } from '@veridid/kanon-sdk/v2'
 import type { BaseEvent } from '@credo-ts/core'
 
-import { KanonV2Error, isKanonReadError, parseObjectId } from '@ajna-inc/kanon-sdk/v2'
+import { KanonV2Error, isKanonReadError, parseObjectId } from '@veridid/kanon-sdk/v2'
 
 export enum KanonEventTypes {
   KanonIssuerNotAllowed = 'KanonIssuerNotAllowed',

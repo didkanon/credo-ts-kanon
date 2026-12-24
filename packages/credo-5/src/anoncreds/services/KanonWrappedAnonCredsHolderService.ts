@@ -20,7 +20,7 @@ import type {
   W3cToLegacyCredentialOptions,
 } from '@credo-ts/anoncreds'
 import type { AgentContext, W3cJsonLdVerifiableCredential, W3cJsonLdVerifiablePresentation } from '@credo-ts/core'
-import type { HolderCredentialProofInput, KanonProver } from '@ajna-inc/kanon-sdk/v2'
+import type { HolderCredentialProofInput, KanonProver } from '@veridid/kanon-sdk/v2'
 import type { JsonObject } from '@hyperledger/anoncreds-shared'
 
 import {
@@ -34,7 +34,7 @@ import {
   isKanonReadError,
   parseObjectId,
   splitLinkSecret,
-} from '@ajna-inc/kanon-sdk/v2'
+} from '@veridid/kanon-sdk/v2'
 import { AnonCredsLinkSecretRepository, AnonCredsModuleConfig, storeLinkSecret } from '@credo-ts/anoncreds'
 import { W3cCredentialRepository } from '@credo-ts/core'
 import { CredentialRequest } from '@hyperledger/anoncreds-shared'

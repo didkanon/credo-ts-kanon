@@ -1,8 +1,8 @@
-import type { KanonPoseidon, KanonV2Client, RevocationChunk } from '@ajna-inc/kanon-sdk/v2'
+import type { KanonPoseidon, KanonV2Client, RevocationChunk } from '@veridid/kanon-sdk/v2'
 
 import { CredentialDefinition, CredentialOffer, Schema } from '@hyperledger/anoncreds-shared'
 import { anoncreds } from '@hyperledger/anoncreds-nodejs'
-import { LIVE, credentialLeaf, kanonPoseidonFrom, loadKanonPoseidon, pathFromChunk, rootFromPath, zeroHashes } from '@ajna-inc/kanon-sdk/v2'
+import { LIVE, credentialLeaf, kanonPoseidonFrom, loadKanonPoseidon, pathFromChunk, rootFromPath, zeroHashes } from '@veridid/kanon-sdk/v2'
 import { AnonCredsLinkSecretRepository, AnonCredsModuleConfig } from '@credo-ts/anoncreds'
 import { GenericRecordsApi, W3cCredentialRepository } from '@credo-ts/core'
 
@@ -13,8 +13,8 @@ import { kanonPoseidon } from '../src/revocation/poseidon'
 
 import { BASE_OPTIONS, CRED_DEF_ID, DID, SCHEMA_ID, fakeContext } from './helpers'
 
-vi.mock('@ajna-inc/kanon-sdk/v2', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@ajna-inc/kanon-sdk/v2')>()),
+vi.mock('@veridid/kanon-sdk/v2', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@veridid/kanon-sdk/v2')>()),
   loadKanonPoseidon: vi.fn(async () => {
     throw new Error('WebAssembly is not defined')
   }),
@@ -65,7 +65,7 @@ class MemoryGenericRecords {
 }
 
 async function realPoseidon(): Promise<KanonPoseidon> {
-  const actual = await vi.importActual<typeof import('@ajna-inc/kanon-sdk/v2')>('@ajna-inc/kanon-sdk/v2')
+  const actual = await vi.importActual<typeof import('@veridid/kanon-sdk/v2')>('@veridid/kanon-sdk/v2')
   return actual.loadKanonPoseidon()
 }
 

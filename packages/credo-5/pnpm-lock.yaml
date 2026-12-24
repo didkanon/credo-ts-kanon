@@ -5,21 +5,21 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@ajna-inc/kanon-sdk': file:../../../sdk
+  '@veridid/kanon-sdk': file:../../../sdk
 
 importers:
 
   .:
     dependencies:
-      '@ajna-inc/kanon-sdk':
-        specifier: file:../../../sdk
-        version: file:../../../sdk(ethers@6.17.0)
       '@credo-ts/anoncreds':
         specifier: ^0.5.17
         version: 0.5.19(@hyperledger/anoncreds-shared@0.3.4)(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.13)(react@19.3.1))(web-streams-polyfill@3.3.3)
       '@credo-ts/core':
         specifier: ^0.5.17
         version: 0.5.19(expo@58.1.0)(react-native@0.88.1(@babel/core@7.29.13)(react@19.3.1))(web-streams-polyfill@3.3.3)
+      '@veridid/kanon-sdk':
+        specifier: file:../../../sdk
+        version: file:../../../sdk(ethers@6.17.0)
       ethers:
         specifier: ^6.13.0
         version: 6.17.0
@@ -85,12 +85,6 @@ packages:
 
   '@adraffy/ens-normalize@1.11.1':
     resolution: {integrity: sha512-nhCBV3quEgesuf7c7KYfperqSS14T8bYuvJ8PcLJp6znkZpFc0AuW4qBtr8eKVyPPe/8RSr7sglCWPU5eaxwKQ==}
-
-  '@ajna-inc/kanon-sdk@file:../../../sdk':
-    resolution: {directory: ../../../sdk, type: directory}
-    engines: {node: '>=18'}
-    peerDependencies:
-      ethers: ^6.13.0
 
   '@animo-id/mdoc@0.2.38':
     resolution: {integrity: sha512-98KQ0jvwTYsFOffTGvvHXBDo23b5xmhYjPiMIX6e807I6iS4fZZ9ypfBySdA5IiGUvXELKqEv27AUaayQa/9bg==}
@@ -1533,6 +1527,12 @@ packages:
   '@unimodules/react-native-adapter@6.3.9':
     resolution: {integrity: sha512-i9/9Si4AQ8awls+YGAKkByFbeAsOPgUNeLoYeh2SQ3ddjxJ5ZJDtq/I74clDnpDcn8zS9pYlcDJ9fgVJa39Glw==}
     deprecated: 'replaced by the ''expo'' package, learn more: https://blog.expo.dev/whats-new-in-expo-modules-infrastructure-7a7cdda81ebc'
+
+  '@veridid/kanon-sdk@file:../../../sdk':
+    resolution: {directory: ../../../sdk, type: directory}
+    engines: {node: '>=18'}
+    peerDependencies:
+      ethers: ^6.13.0
 
   '@xmldom/xmldom@0.8.15':
     resolution: {integrity: sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA==}
@@ -4494,21 +4494,6 @@ snapshots:
 
   '@adraffy/ens-normalize@1.11.1': {}
 
-  '@ajna-inc/kanon-sdk@file:../../../sdk(ethers@6.17.0)':
-    dependencies:
-      '@noble/curves': 2.4.0
-      '@noble/hashes': 2.4.0
-      '@openzeppelin/merkle-tree': 1.0.8
-      ethers: 6.17.0
-    optionalDependencies:
-      circomlibjs: 0.1.7
-      snarkjs: 0.7.6
-    transitivePeerDependencies:
-      - bufferutil
-      - react-native-b4a
-      - supports-color
-      - utf-8-validate
-
   '@animo-id/mdoc@0.2.38':
     dependencies:
       compare-versions: 6.1.1
@@ -6917,6 +6902,21 @@ snapshots:
       expo-modules-autolinking: 0.0.3
       invariant: 2.2.4
     optional: true
+
+  '@veridid/kanon-sdk@file:../../../sdk(ethers@6.17.0)':
+    dependencies:
+      '@noble/curves': 2.4.0
+      '@noble/hashes': 2.4.0
+      '@openzeppelin/merkle-tree': 1.0.8
+      ethers: 6.17.0
+    optionalDependencies:
+      circomlibjs: 0.1.7
+      snarkjs: 0.7.6
+    transitivePeerDependencies:
+      - bufferutil
+      - react-native-b4a
+      - supports-color
+      - utf-8-validate
 
   '@xmldom/xmldom@0.8.15':
     optional: true

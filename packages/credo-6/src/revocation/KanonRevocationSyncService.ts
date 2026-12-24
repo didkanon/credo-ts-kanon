@@ -1,5 +1,5 @@
 import type { KanonCredentialRevocationState, KanonRevocationRecord, KanonRevocationRecordContent } from './records'
-import type { KanonHolderReader, KanonPoseidon, KanonV2Client, SyncedCredential } from '@ajna-inc/kanon-sdk/v2'
+import type { KanonHolderReader, KanonPoseidon, KanonV2Client, SyncedCredential } from '@veridid/kanon-sdk/v2'
 import type { AgentContext } from '@credo-ts/core'
 
 import {
@@ -9,7 +9,7 @@ import {
   LOG_PAGE_BLOCKS,
   chunkIndexOf,
   syncCredential,
-} from '@ajna-inc/kanon-sdk/v2'
+} from '@veridid/kanon-sdk/v2'
 
 import { KanonClientService } from '../ledger'
 import { redactUrls } from '../ledger/errors'

@@ -1,4 +1,4 @@
-import { KanonIdError, isKanonReadError, toKanonV2Error } from '@ajna-inc/kanon-sdk/v2'
+import { KanonIdError, isKanonReadError, toKanonV2Error } from '@veridid/kanon-sdk/v2'
 
 const URL_RE = /\b(?:https?|wss?):\/\/[^\s"'<>()]+/gi
 

@@ -1,6 +1,6 @@
 {
-  "name": "@ajna-inc/kanon",
-  "version": "0.6.7-beta.0",
+  "name": "@veridid/kanon",
+  "version": "2.0.0-beta.2",
   "type": "module",
   "main": "./build/index.js",
   "types": "./build/index.d.ts",
@@ -8,10 +8,11 @@
   "description": "Credo (Aries TS) plugin for the Kanon v2 AnonCreds VDR. Works with @credo-ts/anoncreds and @hyperledger/anoncreds-shared unmodified.",
   "license": "Apache-2.0",
   "author": "Ajna Inc",
-  "homepage": "https://github.com/ajna-inc/credo-ts-kanon",
+  "homepage": "https://github.com/didkanon/credo-ts-kanon",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ajna-inc/credo-ts-kanon.git"
+    "url": "https://github.com/didkanon/credo-ts-kanon.git",
+    "directory": "packages/credo-6"
   },
   "publishConfig": {
     "access": "public"
@@ -27,19 +28,17 @@
   "files": [
     "build",
     "README.md",
-    "LICENSE",
-    ".npmvc"
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsdown --config-loader unconfig",
     "clean": "rimraf ./build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "prepublishOnly": "node ../../scripts/check-publishable-deps.mjs && pnpm run build",
-    "prepack": "npmvc attest --registry https://npmvc.com"
+    "prepublishOnly": "node ../../scripts/check-publishable-deps.mjs && pnpm run build"
   },
   "dependencies": {
-    "@ajna-inc/kanon-sdk": "npm:@veridid/kanon-sdk@2.0.0-beta.0",
+    "@veridid/kanon-sdk": "2.0.0-beta.2",
     "ethers": "^6.13.0"
   },
   "peerDependencies": {
@@ -62,7 +61,6 @@
     "typescript": "~5.9.3",
     "vitest": "^3.2.4"
   },
-  "publisher": "did:key:z6MkhJ5YBSdBLHHJbji45kiJnRdLUDPuTVi7dP84MjSuEuco",
   "keywords": [
     "credo",
     "credo-ts",
@@ -77,7 +75,7 @@
   ],
   "pnpm": {
     "overrides": {
-      "@ajna-inc/kanon-sdk": "file:../../../sdk"
+      "@veridid/kanon-sdk": "file:../../../sdk"
     },
     "onlyBuiltDependencies": [
       "@2060.io/ffi-napi",

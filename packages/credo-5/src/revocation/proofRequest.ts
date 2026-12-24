@@ -1,4 +1,4 @@
-import { NONREV_REFERENT, NOW, type NonRevocationRequestLike, nonRevocationAsOf, refusePastDate } from '@ajna-inc/kanon-sdk/v2'
+import { NONREV_REFERENT, NOW, type NonRevocationRequestLike, nonRevocationAsOf, refusePastDate } from '@veridid/kanon-sdk/v2'
 
 export const NO_REVOCABLE_CREDENTIALS = 'none'
 export const PENDING_NONREV_VALUE = 'pending'

@@ -54,4 +54,4 @@ export {
   type ParsedKanonDid,
   type ParsedKanonObjectId,
   type PoseidonHash,
-} from '@ajna-inc/kanon-sdk/v2'
+} from '@veridid/kanon-sdk/v2'

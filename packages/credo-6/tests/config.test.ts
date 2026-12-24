@@ -4,7 +4,7 @@ import { realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 
-import { KANON_PINNED_CIRCUITS } from '@ajna-inc/kanon-sdk/v2'
+import { KANON_PINNED_CIRCUITS } from '@veridid/kanon-sdk/v2'
 import { AnonCredsHolderServiceSymbol, AnonCredsVerifierServiceSymbol } from '@credo-ts/anoncreds'
 import { EventEmitter } from '@credo-ts/core'
 import { DidCommMessageHandlerRegistry } from '@credo-ts/didcomm'
@@ -127,17 +127,17 @@ describe('KanonModuleConfig.revocation', () => {
   })
 })
 
-describe('KanonModuleConfig.revocation.prover from @ajna-inc/kanon', () => {
+describe('KanonModuleConfig.revocation.prover from @veridid/kanon', () => {
   it('accepts the re-exported SnarkjsKanonProver with no proofVerifier', () => {
     const prover = new SnarkjsKanonProver({ circuit: KANON_PINNED_CIRCUITS[0], load: vi.fn() })
     expect(config({ revocation: { prover } }).prover).toBe(prover)
   })
 
   it('names the cause when the prover comes from the sdk CommonJS build', () => {
-    const cjs = createRequire(join(realpathSync(join(process.cwd(), 'node_modules/@ajna-inc/kanon-sdk')), 'package.json'))('@ajna-inc/kanon-sdk/v2') as typeof import('@ajna-inc/kanon-sdk/v2')
+    const cjs = createRequire(join(realpathSync(join(process.cwd(), 'node_modules/@veridid/kanon-sdk')), 'package.json'))('@veridid/kanon-sdk/v2') as typeof import('@veridid/kanon-sdk/v2')
     expect(cjs.SnarkjsKanonProver).not.toBe(SnarkjsKanonProver)
     const prover = new cjs.SnarkjsKanonProver({ circuit: cjs.KANON_PINNED_CIRCUITS[0], load: vi.fn() })
-    expect(() => config({ revocation: { prover } })).toThrow(/needs revocation.proofVerifier.*another copy of the sdk, import it from @ajna-inc\/kanon/)
+    expect(() => config({ revocation: { prover } })).toThrow(/needs revocation.proofVerifier.*another copy of the sdk, import it from @veridid\/kanon/)
   })
 })
 

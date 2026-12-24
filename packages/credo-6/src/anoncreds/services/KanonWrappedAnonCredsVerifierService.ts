@@ -7,7 +7,7 @@ import type {
   KanonV2Client,
   NonRevocationRequestLike,
   PresentedCredentialIds,
-} from '@ajna-inc/kanon-sdk/v2'
+} from '@veridid/kanon-sdk/v2'
 
 import { JsonTransformer } from '@credo-ts/core'
 import {
@@ -21,7 +21,7 @@ import {
   parseObjectId,
   schemaBindingFailures,
   verifyNonRevocationPresentation,
-} from '@ajna-inc/kanon-sdk/v2'
+} from '@veridid/kanon-sdk/v2'
 
 import { KanonClientService } from '../../ledger'
 import { kanonPoseidon } from '../../revocation/poseidon'

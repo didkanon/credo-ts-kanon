@@ -9,22 +9,22 @@ The repo holds two parallel builds of the same plugin, one per Credo-ts major:
 | [`packages/credo-5`](./packages/credo-5/) | `@credo-ts/core ^0.5.17` | `credo-5` | `0.5.x` |
 | [`packages/credo-6`](./packages/credo-6/) | `@credo-ts/core ^0.6.1 \|\| ^0.7.0` | `credo-6` + `latest` | `0.6.x` |
 
-Both publish under the same npm name: **`@ajna-inc/kanon`**. Pick the one that matches the Credo-ts version the host agent is built against.
+Both publish under the same npm name: **`@veridid/kanon`**. Pick the one that matches the Credo-ts version the host agent is built against.
 
 ## Install
 
 For Credo-ts 0.5.x agents:
 ```bash
-pnpm add @ajna-inc/kanon@^0.5 ethers
+pnpm add @veridid/kanon@^0.5 ethers
 ```
 
 For Credo-ts 0.6.x and 0.7.x agents:
 ```bash
-pnpm add @ajna-inc/kanon@^0.6 ethers
+pnpm add @veridid/kanon@beta ethers
 ```
 
-`@ajna-inc/kanon-sdk` (its `v2` entry point) is pulled in transitively. It is an npm alias of the published `@veridid/kanon-sdk`. During development `pnpm.overrides` links the sibling `../sdk` checkout instead.
-> The `0.5.x` and `0.6.x` versions of `@ajna-inc/*` on npm are v1. v2 is on npm as a beta of `@veridid/kanon` and `@veridid/kanon-sdk`.
+`@veridid/kanon-sdk` (its `v2` entry point) is pulled in transitively. During development `pnpm.overrides` links the sibling `../sdk` checkout instead.
+> The `0.5.x` and `0.6.x` versions of `@ajna-inc/*` on npm are v1. v2 is on npm as a beta of `@veridid/kanon` (Credo-ts 0.6 and 0.7) and `@veridid/kanon-sdk`. The Credo-ts 0.5 build is not published yet.
 
 
 ## What ships
@@ -65,7 +65,7 @@ Identical for both, see [`packages/credo-6/README.md`](./packages/credo-6/README
 ```ts
 import { AnonCredsModule } from '@credo-ts/anoncreds'
 import { Agent, DidsModule } from '@credo-ts/core'
-import { KanonAnonCredsRegistry, KanonDidRegistrar, KanonDidResolver, KanonModule } from '@ajna-inc/kanon'
+import { KanonAnonCredsRegistry, KanonDidRegistrar, KanonDidResolver, KanonModule } from '@veridid/kanon'
 
 const agent = new Agent({
   config: { /* ... */ },
@@ -109,7 +109,7 @@ pnpm test
 ## Related repos
 
 - Contracts: [`contracts`](https://github.com/didkanon/contracts)
-- TypeScript SDK: [`sdk`](https://github.com/didkanon/sdk), published as `@ajna-inc/kanon-sdk`
+- TypeScript SDK: [`sdk`](https://github.com/didkanon/sdk), published as `@veridid/kanon-sdk`
 - ACA-Py plugin: [`aca-py-did-kanon`](https://github.com/didkanon/aca-py-did-kanon)
 
 ## License

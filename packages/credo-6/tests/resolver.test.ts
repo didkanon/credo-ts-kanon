@@ -1,6 +1,6 @@
-import type { DidResolution } from '@ajna-inc/kanon-sdk/v2'
+import type { DidResolution } from '@veridid/kanon-sdk/v2'
 
-import { KanonV2Error, buildDidDocument, fragmentToBytes32 } from '@ajna-inc/kanon-sdk/v2'
+import { KanonV2Error, buildDidDocument, fragmentToBytes32 } from '@veridid/kanon-sdk/v2'
 import { DidDocument } from '@credo-ts/core'
 
 import { KanonDidResolver } from '../src/dids'
@@ -79,6 +79,16 @@ describe('KanonDidResolver', () => {
     expect(result.didResolutionMetadata).toEqual({ contentType: 'application/did+ld+json' })
     expect(result.didDocument?.verificationMethod?.[0].id).toBe(`${DID}#key-1`)
     expect(result.didDocument?.service?.map((s) => s.type)).toEqual(['DIDCommMessaging'])
+  })
+
+  it('shows alsoKnownAs in the stored order, and leaves it out when the chain has none', async () => {
+    const alsoKnownAs = ['did:web:b.example', 'https://a.example/']
+    const linked = { ...resolution, didDocument: { ...resolution.didDocument, alsoKnownAs } }
+    const { agentContext } = fakeContext({ resolveDid: vi.fn().mockResolvedValueOnce(linked).mockResolvedValueOnce(resolution) })
+    const { didDocument } = await resolver.resolve(agentContext, DID)
+    expect(didDocument?.alsoKnownAs).toEqual(alsoKnownAs)
+    expect(didDocument?.toJSON()).toMatchObject({ alsoKnownAs })
+    expect((await resolver.resolve(agentContext, DID)).didDocument?.toJSON()).not.toHaveProperty('alsoKnownAs')
   })
 
   it('resolves a deactivated DID with its state in the metadata', async () => {

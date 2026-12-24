@@ -1,5 +1,5 @@
 import type { AnonCredsVerifierService, VerifyProofOptions, VerifyW3cPresentationOptions } from '@credo-ts/anoncreds'
-import type { KanonV2Client } from '@ajna-inc/kanon-sdk/v2'
+import type { KanonV2Client } from '@veridid/kanon-sdk/v2'
 
 import { anoncreds } from '@hyperledger/anoncreds-nodejs'
 import { Credential, CredentialDefinition, CredentialOffer, CredentialRequest, LinkSecret, Presentation, Schema } from '@hyperledger/anoncreds-shared'

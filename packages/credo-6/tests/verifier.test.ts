@@ -1,6 +1,6 @@
 import type { AnonCredsVerifierService, VerifyProofOptions, VerifyW3cPresentationOptions } from '@credo-ts/anoncreds'
 
-import type { KanonV2Client } from '@ajna-inc/kanon-sdk/v2'
+import type { KanonV2Client } from '@veridid/kanon-sdk/v2'
 
 import {
   type CredDefAuthorizationWithVdr,
@@ -9,7 +9,7 @@ import {
   encodeNonRevocationWire,
   loadKanonPoseidon,
   revealStatement,
-} from '@ajna-inc/kanon-sdk/v2'
+} from '@veridid/kanon-sdk/v2'
 
 import { KanonWrappedAnonCredsVerifierService } from '../src/anoncreds'
 import type { KanonModuleConfigOptions } from '../src/KanonModuleConfig'

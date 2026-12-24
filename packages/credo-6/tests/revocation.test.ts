@@ -1,6 +1,6 @@
 import type { AnonCredsProofRequest } from '@credo-ts/anoncreds'
 import type { DidCommInboundMessageContext, DidCommProofExchangeRecord } from '@credo-ts/didcomm'
-import type { KanonCircuitInput, KanonPoseidon, KanonProver, KanonV2Client, NonRevocationProofEntry, RevocationChunk, SyncedCredential } from '@ajna-inc/kanon-sdk/v2'
+import type { KanonCircuitInput, KanonPoseidon, KanonProver, KanonV2Client, NonRevocationProofEntry, RevocationChunk, SyncedCredential } from '@veridid/kanon-sdk/v2'
 
 import {
   CHUNK_SIZE,
@@ -20,7 +20,7 @@ import {
   rootFromPath,
   subProofStatement,
   zeroHashes,
-} from '@ajna-inc/kanon-sdk/v2'
+} from '@veridid/kanon-sdk/v2'
 import { AnonCredsDidCommProofFormatService, AnonCredsHolderServiceSymbol, AnonCredsLinkSecretRepository } from '@credo-ts/anoncreds'
 import { GenericRecordsApi, JsonEncoder } from '@credo-ts/core'
 import {

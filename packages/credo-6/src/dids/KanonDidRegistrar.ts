@@ -9,9 +9,9 @@ import type {
   DidUpdateResult,
 } from '@credo-ts/core'
 
-import type { DidServiceInput } from '@ajna-inc/kanon-sdk/v2'
+import type { DidServiceInput } from '@veridid/kanon-sdk/v2'
 
-import { DID_STATUS_BY_GOVERNANCE, KanonV2Error, isKanonReadError, parseDid } from '@ajna-inc/kanon-sdk/v2'
+import { DID_STATUS_BY_GOVERNANCE, KanonV2Error, isKanonReadError, parseDid } from '@veridid/kanon-sdk/v2'
 import { DidDocument, DidDocumentRole, DidRecord, DidRepository, Kms } from '@credo-ts/core'
 
 import { kanonErrorReason, rootWriter } from '../ledger'
@@ -101,7 +101,7 @@ export class KanonDidRegistrar implements DidRegistrar {
 
   /**
    * Key rotation (D1): a new Ed25519 key replaces `#key-1` and the services come from `didDocument.service`. Keys in
-   * `didDocument` are ignored. The contract allows it while the DID is PENDING or APPROVED.
+   * `didDocument` are ignored, and `alsoKnownAs` is refused. The contract allows it while the DID is PENDING or APPROVED.
    */
   public async update(agentContext: AgentContext, options: KanonDidUpdateOptions): Promise<DidUpdateResult> {
     try {
@@ -112,6 +112,9 @@ export class KanonDidRegistrar implements DidRegistrar {
       const did = options.did
 
       if (options.didDocument.id !== did) throw new KanonV2Error('invalidDid', `didDocument.id ${options.didDocument.id} is not ${did}`)
+      if (options.didDocument.alsoKnownAs !== undefined) {
+        throw new KanonV2Error('unsupportedAlsoKnownAs', 'update cannot change alsoKnownAs. Leave it out of didDocument, the list on chain stays as it is')
+      }
       const services = servicesOf(options.didDocument)
 
       const kms = agentContext.dependencyManager.resolve(Kms.KeyManagementApi)

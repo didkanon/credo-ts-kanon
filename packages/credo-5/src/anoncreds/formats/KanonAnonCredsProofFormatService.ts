@@ -32,7 +32,7 @@ import {
   nonRevocationAsOf,
   pastDateCredDefs,
   prepareNonRevocationRequest,
-} from '@ajna-inc/kanon-sdk/v2'
+} from '@veridid/kanon-sdk/v2'
 import { AnonCredsProofFormatService } from '@credo-ts/anoncreds'
 import {
   Attachment,

@@ -1,7 +1,7 @@
-import type { DidResolution, KanonV2Client } from '@ajna-inc/kanon-sdk/v2'
+import type { DidResolution, KanonV2Client } from '@veridid/kanon-sdk/v2'
 import type { ParsedDid } from '@credo-ts/core'
 
-import { buildDidDocument, fragmentToBytes32 } from '@ajna-inc/kanon-sdk/v2'
+import { buildDidDocument, fragmentToBytes32 } from '@veridid/kanon-sdk/v2'
 import { DidCommV1Service, DidDocument, DidDocumentService } from '@credo-ts/core'
 
 import { KanonDidResolver } from '../src/dids'
@@ -79,6 +79,15 @@ describe('KanonDidResolver', () => {
     expect(doc.dereferenceKey(`${DID}#key-1`).publicKeyMultibase).toBe(ed.publicKeyMultibase)
     expect(result.didDocumentMetadata).toEqual(resolution().didDocumentMetadata)
     expect(result.didResolutionMetadata).toEqual({ contentType: 'application/did+ld+json' })
+  })
+
+  it('shows alsoKnownAs in the stored order, and leaves it out when the chain has none', async () => {
+    const alsoKnownAs = ['did:web:b.example', 'https://a.example/']
+    const base = resolution()
+    const linked = await resolveWith(vi.fn().mockResolvedValue({ ...base, didDocument: { ...base.didDocument, alsoKnownAs } }))
+    expect(linked.didDocument?.alsoKnownAs).toEqual(alsoKnownAs)
+    expect(linked.didDocument?.toJSON()).toMatchObject({ alsoKnownAs })
+    expect((await resolveWith(vi.fn().mockResolvedValue(base))).didDocument?.toJSON()).not.toHaveProperty('alsoKnownAs')
   })
 
   it.each(['invalidDid', 'notFound', 'internalError'] as const)('passes the %s error through', async (error) => {

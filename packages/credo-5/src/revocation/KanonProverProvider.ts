@@ -1,7 +1,7 @@
 import type { KanonProofVerifier } from '../KanonModuleConfig'
-import type { KanonPinnedCircuit, KanonProof, KanonProver, KanonV2Client } from '@ajna-inc/kanon-sdk/v2'
+import type { KanonPinnedCircuit, KanonProof, KanonProver, KanonV2Client } from '@veridid/kanon-sdk/v2'
 
-import { KanonRevocationError, SnarkjsKanonProver, assertCircuitMatchesVerifier, pinnedCircuit, publicSignalsOf } from '@ajna-inc/kanon-sdk/v2'
+import { KanonRevocationError, SnarkjsKanonProver, assertCircuitMatchesVerifier, pinnedCircuit, publicSignalsOf } from '@veridid/kanon-sdk/v2'
 
 import { KanonModuleConfig } from '../KanonModuleConfig'
 import { redactUrls } from '../ledger/errors'

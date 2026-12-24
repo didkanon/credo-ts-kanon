@@ -1,6 +1,6 @@
 import type { AnonCredsCredentialDefinition, AnonCredsRevocationRegistryDefinition } from '@credo-ts/anoncreds'
 
-import { KanonV2Error } from '@ajna-inc/kanon-sdk/v2'
+import { KanonV2Error } from '@veridid/kanon-sdk/v2'
 
 import { KANON_REVOCATION_NOT_SUPPORTED, KanonAnonCredsRegistry } from '../src/anoncreds'
 

@@ -1,8 +1,8 @@
 import type { KanonCredentialRevocationStatus } from './revocation/KanonRevocationSyncService'
 import type { KanonIssuerStanding } from './standing'
-import type { NonRevocationRequestLike } from '@ajna-inc/kanon-sdk/v2'
+import type { NonRevocationRequestLike } from '@veridid/kanon-sdk/v2'
 
-import { prepareNonRevocationRequest } from '@ajna-inc/kanon-sdk/v2'
+import { prepareNonRevocationRequest } from '@veridid/kanon-sdk/v2'
 import { AgentContext, inject, injectable } from '@credo-ts/core'
 
 import { KanonRevocationSyncService } from './revocation/KanonRevocationSyncService'

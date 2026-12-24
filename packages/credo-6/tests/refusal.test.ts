@@ -5,7 +5,7 @@ import { createServer } from 'node:net'
 
 import type { DidCommProofExchangeRecord } from '@credo-ts/didcomm'
 
-import { uuidV4 } from '@ajna-inc/kanon-sdk/v2'
+import { uuidV4 } from '@veridid/kanon-sdk/v2'
 import { AnonCredsDidCommProofFormatService, AnonCredsHolderServiceSymbol, AnonCredsModule } from '@credo-ts/anoncreds'
 import { AskarModule, AskarStoreManager } from '@credo-ts/askar'
 import { Agent, ConsoleLogger } from '@credo-ts/core'

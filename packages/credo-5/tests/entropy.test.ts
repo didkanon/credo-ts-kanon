@@ -9,7 +9,7 @@ import {
   Schema,
 } from '@hyperledger/anoncreds-shared'
 
-import { commitmentFromEntropy, createHolderCommitment, loadKanonPoseidon } from '@ajna-inc/kanon-sdk/v2'
+import { commitmentFromEntropy, createHolderCommitment, loadKanonPoseidon } from '@veridid/kanon-sdk/v2'
 
 // REVOCATION.md section 11 step 4 "write first": stock anoncreds-rs must carry a kanon:hc1 entropy through the
 // request and still let the issuer sign a credential the holder can process.

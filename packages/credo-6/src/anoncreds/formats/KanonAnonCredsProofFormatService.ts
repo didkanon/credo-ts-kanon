@@ -31,7 +31,7 @@ import {
   nonRevocationAsOf,
   pastDateCredDefs,
   prepareNonRevocationRequest,
-} from '@ajna-inc/kanon-sdk/v2'
+} from '@veridid/kanon-sdk/v2'
 import { AnonCredsDidCommProofFormatService } from '@credo-ts/anoncreds'
 import { CredoError, JsonEncoder } from '@credo-ts/core'
 import {

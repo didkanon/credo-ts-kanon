@@ -1,7 +1,7 @@
 import type { AgentContext, DidResolutionResult, DidResolver, ParsedDid } from '@credo-ts/core'
-import type { DidDocument as KanonDidDocument } from '@ajna-inc/kanon-sdk/v2'
+import type { DidDocument as KanonDidDocument } from '@veridid/kanon-sdk/v2'
 
-import { isKanonReadError } from '@ajna-inc/kanon-sdk/v2'
+import { isKanonReadError } from '@veridid/kanon-sdk/v2'
 import { DidCommV1Service, DidDocument, IndyAgentService, JsonTransformer } from '@credo-ts/core'
 
 import { KanonClientService } from '../ledger'

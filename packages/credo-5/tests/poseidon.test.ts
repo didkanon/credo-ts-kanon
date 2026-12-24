@@ -1,8 +1,8 @@
-import type { KanonPoseidon, KanonV2Client, RevocationChunk } from '@ajna-inc/kanon-sdk/v2'
+import type { KanonPoseidon, KanonV2Client, RevocationChunk } from '@veridid/kanon-sdk/v2'
 
 import { CredentialDefinition, CredentialOffer, Schema } from '@hyperledger/anoncreds-shared'
 import { anoncreds } from '@hyperledger/anoncreds-nodejs'
-import { LIVE, credentialLeaf, kanonPoseidonFrom, loadKanonPoseidon, pathFromChunk, rootFromPath, zeroHashes } from '@ajna-inc/kanon-sdk/v2'
+import { LIVE, credentialLeaf, kanonPoseidonFrom, loadKanonPoseidon, pathFromChunk, rootFromPath, zeroHashes } from '@veridid/kanon-sdk/v2'
 import { AnonCredsLinkSecretRepository, AnonCredsModuleConfig } from '@credo-ts/anoncreds'
 import { W3cCredentialRepository } from '@credo-ts/core'
 import { GenericRecordsApi } from '@credo-ts/core/build/modules/generic-records'
@@ -14,8 +14,8 @@ import { kanonPoseidon } from '../src/revocation/poseidon'
 
 import { BASE_OPTIONS, CRED_DEF_ID, DID, SCHEMA_ID, fakeContext } from './helpers'
 
-jest.mock('@ajna-inc/kanon-sdk/v2', () => ({
-  ...jest.requireActual<typeof import('@ajna-inc/kanon-sdk/v2')>('@ajna-inc/kanon-sdk/v2'),
+jest.mock('@veridid/kanon-sdk/v2', () => ({
+  ...jest.requireActual<typeof import('@veridid/kanon-sdk/v2')>('@veridid/kanon-sdk/v2'),
   loadKanonPoseidon: jest.fn(async () => {
     throw new Error('WebAssembly is not defined')
   }),
@@ -66,7 +66,7 @@ class MemoryGenericRecords {
 }
 
 async function realPoseidon(): Promise<KanonPoseidon> {
-  return jest.requireActual<typeof import('@ajna-inc/kanon-sdk/v2')>('@ajna-inc/kanon-sdk/v2').loadKanonPoseidon()
+  return jest.requireActual<typeof import('@veridid/kanon-sdk/v2')>('@veridid/kanon-sdk/v2').loadKanonPoseidon()
 }
 
 describe('revocation.poseidon', () => {

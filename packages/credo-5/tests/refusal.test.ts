@@ -6,7 +6,7 @@ import { createServer } from 'node:net'
 
 import type { ProofExchangeRecord } from '@credo-ts/core'
 
-import { uuidV4 } from '@ajna-inc/kanon-sdk/v2'
+import { uuidV4 } from '@veridid/kanon-sdk/v2'
 import { AnonCredsHolderServiceSymbol, AnonCredsModule, AnonCredsProofFormatService } from '@credo-ts/anoncreds'
 import { AskarModule } from '@credo-ts/askar'
 import {

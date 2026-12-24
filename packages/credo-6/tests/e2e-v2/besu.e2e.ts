@@ -16,7 +16,7 @@ import type {
   DidCommProofFormatCreateReturn,
   DidCommProofFormatProcessOptions,
 } from '@credo-ts/didcomm'
-import type { KanonCircuitInput, KanonProof, KanonProver, NonRevocationProofEntry } from '@ajna-inc/kanon-sdk/v2'
+import type { KanonCircuitInput, KanonProof, KanonProver, NonRevocationProofEntry } from '@veridid/kanon-sdk/v2'
 
 import { randomBytes } from 'node:crypto'
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
@@ -40,7 +40,7 @@ import {
   syncCredential,
   terminateSnarkjs,
   uuidV4,
-} from '@ajna-inc/kanon-sdk/v2'
+} from '@veridid/kanon-sdk/v2'
 import {
   AnonCredsDidCommCredentialFormatService,
   AnonCredsDidCommProofFormatService,

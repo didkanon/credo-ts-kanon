@@ -15,9 +15,9 @@ import type {
   RegisterSchemaReturn,
 } from '@credo-ts/anoncreds'
 import type { AgentContext } from '@credo-ts/core'
-import type { KanonReadError, KanonV2Client } from '@ajna-inc/kanon-sdk/v2'
+import type { KanonReadError, KanonV2Client } from '@veridid/kanon-sdk/v2'
 
-import { KANON_REVOC_DEF_TYPE, isKanonReadError } from '@ajna-inc/kanon-sdk/v2'
+import { KANON_REVOC_DEF_TYPE, isKanonReadError } from '@veridid/kanon-sdk/v2'
 
 import { KanonClientService, kanonErrorReason, rootWriter } from '../../ledger'
 

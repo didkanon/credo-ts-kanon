@@ -1,5 +1,5 @@
 import type { AgentContext } from '@credo-ts/core'
-import type { KanonV2Client } from '@ajna-inc/kanon-sdk/v2'
+import type { KanonV2Client } from '@veridid/kanon-sdk/v2'
 
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -74,6 +74,6 @@ export interface SnarkjsGroth16 {
 
 /** snarkjs is an sdk dependency, not one of this package, so it is loaded from the sdk's own install. */
 export function snarkjsGroth16(): SnarkjsGroth16 {
-  const sdk = realpathSync(join(process.cwd(), 'node_modules/@ajna-inc/kanon-sdk'))
+  const sdk = realpathSync(join(process.cwd(), 'node_modules/@veridid/kanon-sdk'))
   return (createRequire(join(sdk, 'package.json'))('snarkjs') as { groth16: SnarkjsGroth16 }).groth16
 }

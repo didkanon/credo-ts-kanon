@@ -1,33 +1,32 @@
 {
-  "name": "@ajna-inc/kanon",
+  "name": "@veridid/kanon",
   "main": "build/index.js",
   "types": "build/index.d.ts",
-  "version": "0.5.5-beta.0",
+  "version": "0.5.5-beta.1",
   "files": [
     "build",
     "README.md",
-    "LICENSE",
-    ".npmvc"
+    "LICENSE"
   ],
   "license": "Apache-2.0",
   "publishConfig": {
     "access": "public"
   },
-  "homepage": "https://github.com/ajna-inc/credo-ts-kanon",
+  "homepage": "https://github.com/didkanon/credo-ts-kanon",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ajna-inc/credo-ts-kanon.git"
+    "url": "https://github.com/didkanon/credo-ts-kanon.git",
+    "directory": "packages/credo-5"
   },
   "scripts": {
     "build": "pnpm run clean && pnpm run compile",
     "clean": "rimraf ./build",
     "compile": "tsc -p tsconfig.build.json",
     "prepublishOnly": "node ../../scripts/check-publishable-deps.mjs && pnpm run build",
-    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
-    "prepack": "npmvc attest --registry https://npmvc.com"
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js"
   },
   "dependencies": {
-    "@ajna-inc/kanon-sdk": "npm:@veridid/kanon-sdk@2.0.0-beta.0",
+    "@veridid/kanon-sdk": "2.0.0-beta.2",
     "@credo-ts/anoncreds": "^0.5.17",
     "@credo-ts/core": "^0.5.17",
     "ethers": "^6.13.0"
@@ -52,7 +51,6 @@
     "ts-node": "10.9.2",
     "typescript": "~5.5.2"
   },
-  "publisher": "did:key:z6MkhJ5YBSdBLHHJbji45kiJnRdLUDPuTVi7dP84MjSuEuco",
   "keywords": [
     "credo",
     "credo-ts",
@@ -67,7 +65,7 @@
   ],
   "pnpm": {
     "overrides": {
-      "@ajna-inc/kanon-sdk": "file:../../../sdk"
+      "@veridid/kanon-sdk": "file:../../../sdk"
     },
     "onlyBuiltDependencies": [
       "@2060.io/ffi-napi",

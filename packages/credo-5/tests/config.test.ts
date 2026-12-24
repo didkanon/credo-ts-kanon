@@ -1,6 +1,6 @@
 import type { AgentContext, DependencyManager } from '@credo-ts/core'
 
-import { KANON_PINNED_CIRCUITS } from '@ajna-inc/kanon-sdk/v2'
+import { KANON_PINNED_CIRCUITS } from '@veridid/kanon-sdk/v2'
 import { AnonCredsHolderServiceSymbol, AnonCredsVerifierServiceSymbol } from '@credo-ts/anoncreds'
 import { EventEmitter, MessageHandlerRegistry } from '@credo-ts/core'
 
@@ -122,7 +122,7 @@ describe('KanonModuleConfig.revocation', () => {
   })
 })
 
-describe('KanonModuleConfig.revocation.prover from @ajna-inc/kanon', () => {
+describe('KanonModuleConfig.revocation.prover from @veridid/kanon', () => {
   it('accepts the re-exported SnarkjsKanonProver with no proofVerifier', () => {
     const prover = new SnarkjsKanonProver({ circuit: KANON_PINNED_CIRCUITS[0], load: vi.fn() })
     expect(config({ revocation: { prover } }).prover).toBe(prover)
@@ -136,7 +136,7 @@ describe('KanonModuleConfig.revocation.prover from @ajna-inc/kanon', () => {
       }
     }
     Object.defineProperty(OtherBuild, 'name', { value: 'SnarkjsKanonProver' })
-    expect(() => config({ revocation: { prover: new OtherBuild() } })).toThrow(/needs revocation.proofVerifier.*another copy of the sdk, import it from @ajna-inc\/kanon/)
+    expect(() => config({ revocation: { prover: new OtherBuild() } })).toThrow(/needs revocation.proofVerifier.*another copy of the sdk, import it from @veridid\/kanon/)
   })
 })
 

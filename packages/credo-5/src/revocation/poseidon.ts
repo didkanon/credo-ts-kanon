@@ -1,7 +1,7 @@
 import type { KanonModuleConfig } from '../KanonModuleConfig'
-import type { KanonPoseidon } from '@ajna-inc/kanon-sdk/v2'
+import type { KanonPoseidon } from '@veridid/kanon-sdk/v2'
 
-import { KanonRevocationError, LIVE, loadKanonPoseidon } from '@ajna-inc/kanon-sdk/v2'
+import { KanonRevocationError, LIVE, loadKanonPoseidon } from '@veridid/kanon-sdk/v2'
 
 const ATTRS = Array.from({ length: 16 }, (_, i) => BigInt(i + 1))
 

@@ -1,6 +1,6 @@
 import type { AgentContext } from '@credo-ts/core'
 
-import { KanonV2Client, KanonV2Error } from '@ajna-inc/kanon-sdk/v2'
+import { KanonV2Client, KanonV2Error } from '@veridid/kanon-sdk/v2'
 import { Wallet } from 'ethers'
 
 import { KanonModuleConfig } from '../KanonModuleConfig'

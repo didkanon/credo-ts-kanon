@@ -1,4 +1,4 @@
-import { DID_STATUS_BY_GOVERNANCE, KanonV2Error, ed25519PublicKeyMultibase } from '@ajna-inc/kanon-sdk/v2'
+import { DID_STATUS_BY_GOVERNANCE, KanonV2Error, ed25519PublicKeyMultibase } from '@veridid/kanon-sdk/v2'
 import { DidDocument, DidDocumentService, DidRepository, JsonTransformer, Kms } from '@credo-ts/core'
 
 import { KanonDidRegistrar } from '../src/dids'
@@ -111,6 +111,18 @@ describe('KanonDidRegistrar', () => {
       expect(result.didState).toMatchObject({ state: 'failed', reason: expect.stringMatching(/^unsupportedService: /) })
       expect(updateDid).not.toHaveBeenCalled()
       expect((ctx.registered.get(Kms.KeyManagementApi) as { createKey: ReturnType<typeof vi.fn> }).createKey).not.toHaveBeenCalled()
+    })
+
+    it.each([[['did:web:a.example']], [[]]])('refuses alsoKnownAs %j before any key or transaction', async (alsoKnownAs) => {
+      const updateDid = vi.fn()
+      const { ctx, repo } = updateContext(updateDid)
+      const didDocument = credoDoc(OLD_KEY)
+      didDocument.alsoKnownAs = alsoKnownAs
+      const result = await registrar.update(ctx.agentContext, { did: DID, didDocument })
+      expect(result.didState).toMatchObject({ state: 'failed', reason: expect.stringMatching(/^unsupportedAlsoKnownAs: /) })
+      expect(updateDid).not.toHaveBeenCalled()
+      expect((ctx.registered.get(Kms.KeyManagementApi) as { createKey: ReturnType<typeof vi.fn> }).createKey).not.toHaveBeenCalled()
+      expect(repo.update).not.toHaveBeenCalled()
     })
 
     it('only updates DIDs in the configured VDR', async () => {
